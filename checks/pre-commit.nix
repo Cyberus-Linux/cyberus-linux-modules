@@ -16,7 +16,15 @@
       pre-commit = {
         check.enable = true;
         settings = {
-          package = pkgs.pre-commit;
+          # pre-commit's test suite pulls in heavy toolchains (dotnet,
+          # coursier, ...) that are not always available in the binary
+          # cache. We only need the tool itself.
+          package = pkgs.pre-commit.overridePythonAttrs {
+            doCheck = false;
+            nativeCheckInputs = [ ];
+            preCheck = "";
+            dontUsePytestCheck = true;
+          };
           excludes = [
           ];
           hooks = {
